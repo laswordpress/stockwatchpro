@@ -359,8 +359,8 @@ export default function ReportsScreen() {
                 <View style={styles.chartContainer}>
                   <LineChart
                     data={lineData}
-                    width={screenWidth - 64}
-                    height={220}
+                    width={screenWidth - 80}
+                    height={240}
                     color="#4CAF50"
                     thickness={3}
                     startFillColor="rgba(76, 175, 80, 0.3)"
