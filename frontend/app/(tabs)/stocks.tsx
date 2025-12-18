@@ -191,7 +191,12 @@ export default function StocksScreen() {
             portfolio.map((position, index) => (
               <View key={index} style={styles.card}>
                 <View style={styles.cardHeader}>
-                  <Text style={styles.stockSymbol}>{position.symbol}</Text>
+                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
+                    <View style={styles.stockLogo}>
+                      <Text style={styles.stockLogoText}>{position.symbol.substring(0, 2)}</Text>
+                    </View>
+                    <Text style={styles.stockSymbol}>{position.symbol}</Text>
+                  </View>
                   <Text
                     style={[
                       styles.profitLoss,
