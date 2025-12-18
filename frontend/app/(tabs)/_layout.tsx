@@ -37,8 +37,8 @@ export default function TabLayout() {
         name="stocks"
         options={{
           title: 'Hisseler',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="trending-up" size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="trending-up" size={28} color={color} />
           ),
         }}
       />
@@ -46,8 +46,8 @@ export default function TabLayout() {
         name="forex"
         options={{
           title: 'Döviz',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="cash" size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="cash" size={28} color={color} />
           ),
         }}
       />
@@ -55,8 +55,8 @@ export default function TabLayout() {
         name="reports"
         options={{
           title: 'Raporlar',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart" size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="stats-chart" size={28} color={color} />
           ),
         }}
       />
