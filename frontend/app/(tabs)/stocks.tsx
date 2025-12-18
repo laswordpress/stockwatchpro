@@ -650,6 +650,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 4,
   },
+  searchResultItemSelected: {
+    backgroundColor: 'rgba(76, 175, 80, 0.2)',
+    borderColor: '#4CAF50',
+  },
+  searchResultContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+  },
+  searchResultPrice: {
+    color: '#4CAF50',
+    fontSize: 14,
+    fontWeight: '600',
+  },
   addButton: {
     backgroundColor: '#4CAF50',
     padding: 16,
