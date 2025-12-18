@@ -369,34 +369,33 @@ export default function ForexScreen() {
                 </View>
               ) : (
                 <View style={styles.currencyGrid}>
-                  <View style={styles.currencyGrid}>
-                {CURRENCIES.map((currency) => (
-                  <TouchableOpacity
-                    key={currency.code}
-                    style={[
-                      styles.currencyButton,
-                      selectedCurrency === currency.code && styles.currencyButtonActive,
-                    ]}
-                    onPress={() => {
-                      setSelectedCurrency(currency.code);
-                      if (currentRates[currency.code]) {
-                        setRate(currentRates[currency.code].toString());
-                      }
-                    }}
-                  >
-                    <Text style={styles.currencyButtonFlag}>{currency.flag}</Text>
-                    <Text
+                  {CURRENCIES.map((currency) => (
+                    <TouchableOpacity
+                      key={currency.code}
                       style={[
-                        styles.currencyButtonText,
-                        selectedCurrency === currency.code && styles.currencyButtonTextActive,
+                        styles.currencyButton,
+                        selectedCurrency === currency.code && styles.currencyButtonActive,
                       ]}
+                      onPress={() => {
+                        setSelectedCurrency(currency.code);
+                        if (currentRates[currency.code]) {
+                          setRate(currentRates[currency.code].toString());
+                        }
+                      }}
                     >
-                      {currency.code}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                      <Text style={styles.currencyButtonFlag}>{currency.flag}</Text>
+                      <Text
+                        style={[
+                          styles.currencyButtonText,
+                          selectedCurrency === currency.code && styles.currencyButtonTextActive,
+                        ]}
+                      >
+                        {currency.code}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
                 </View>
-              </View>
+              )}
 
               {/* Amount */}
               <Text style={styles.inputLabel}>Miktar</Text>
