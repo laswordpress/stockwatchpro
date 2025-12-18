@@ -205,6 +205,66 @@ export default function ReportsScreen() {
               </View>
             )}
 
+            {/* Cash Card */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Nakit</Text>
+              <View style={styles.cashCard}>
+                <View style={styles.cashHeader}>
+                  <Ionicons name="wallet-outline" size={24} color="#4CAF50" />
+                  <Text style={styles.cashTitle}>Elimdeki Nakit</Text>
+                </View>
+                {editingCash ? (
+                  <View style={styles.cashEditContainer}>
+                    <TextInput
+                      style={styles.cashInput}
+                      placeholder="Nakit miktarı (TL)"
+                      placeholderTextColor="#666"
+                      value={cashAmount}
+                      onChangeText={setCashAmount}
+                      keyboardType="decimal-pad"
+                    />
+                    <View style={styles.cashButtons}>
+                      <TouchableOpacity
+                        style={[styles.cashButton, styles.cashButtonCancel]}
+                        onPress={() => {
+                          setEditingCash(false);
+                          if (overallReport?.cash !== undefined) {
+                            setCashAmount(overallReport.cash.toString());
+                          }
+                        }}
+                      >
+                        <Text style={styles.cashButtonText}>İptal</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.cashButton, styles.cashButtonSave]}
+                        onPress={updateCash}
+                        disabled={loading}
+                      >
+                        {loading ? (
+                          <ActivityIndicator color="#fff" size="small" />
+                        ) : (
+                          <Text style={styles.cashButtonText}>Kaydet</Text>
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ) : (
+                  <View style={styles.cashDisplayContainer}>
+                    <Text style={styles.cashAmount}>
+                      {formatCurrency(overallReport?.cash || 0)}
+                    </Text>
+                    <TouchableOpacity
+                      style={styles.cashEditButton}
+                      onPress={() => setEditingCash(true)}
+                    >
+                      <Ionicons name="create-outline" size={20} color="#4CAF50" />
+                      <Text style={styles.cashEditButtonText}>Düzenle</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            </View>
+
             {/* Category Breakdown */}
             {overallReport && (
               <View style={styles.section}>
