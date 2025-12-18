@@ -85,17 +85,6 @@ export default function ReportsScreen() {
     }
   };
 
-  const loadChartData = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/api/reports/history?period=${selectedPeriod}`);
-      if (response.data.success) {
-        setChartData(response.data.data);
-      }
-    } catch (error) {
-      console.error('Error loading chart data:', error);
-    }
-  };
-
   const onRefresh = async () => {
     setRefreshing(true);
     await loadData();
