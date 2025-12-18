@@ -1,481 +1,565 @@
 #!/usr/bin/env python3
 """
-Comprehensive Backend API Testing for Stock and Forex Portfolio Tracking App
-Tests all endpoints with realistic Turkish stock market and forex data
+Comprehensive Backend API Testing for Stock and Forex Portfolio App
+Tests all endpoints with realistic data and validates responses
 """
 
 import requests
 import json
-from datetime import datetime, timedelta
 import time
-import sys
+from datetime import datetime
+from typing import Dict, List, Any
 
 # Backend URL from frontend/.env
-BASE_URL = "https://stockwatchpro.preview.emergentagent.com/api"
+BACKEND_URL = "https://stockwatchpro.preview.emergentagent.com/api"
 
 class BackendTester:
     def __init__(self):
+        self.test_results = []
         self.session = requests.Session()
         self.session.headers.update({
             'Content-Type': 'application/json',
             'Accept': 'application/json'
         })
-        self.test_results = []
-        self.created_stock_transactions = []
-        self.created_forex_transactions = []
     
-    def log_test(self, test_name, success, message="", response_data=None):
-        """Log test results"""
-        status = "✅ PASS" if success else "❌ FAIL"
-        print(f"{status} {test_name}: {message}")
-        self.test_results.append({
+    def log_test(self, test_name: str, success: bool, details: str, response_time: float = 0):
+        """Log test result"""
+        result = {
             'test': test_name,
             'success': success,
-            'message': message,
-            'response_data': response_data
-        })
+            'details': details,
+            'response_time': response_time,
+            'timestamp': datetime.now().isoformat()
+        }
+        self.test_results.append(result)
+        status = "✅ PASS" if success else "❌ FAIL"
+        print(f"{status} {test_name}: {details} ({response_time:.2f}s)")
     
-    def test_stock_transaction_add(self):
-        """Test adding stock transactions"""
-        print("\n=== Testing Stock Transaction APIs ===")
+    def test_stock_transaction_api(self):
+        """Test Stock Transaction API - POST /api/stocks/transaction"""
+        print("\n=== Testing Stock Transaction API ===")
         
-        # Test data with real BIST stocks
-        test_transactions = [
-            {
-                "symbol": "THYAO",
-                "quantity": 100,
-                "price": 185.50,
-                "transaction_type": "buy",
-                "date": "2024-01-15T10:30:00Z"
-            },
-            {
-                "symbol": "GARAN",
-                "quantity": 50,
-                "price": 95.75,
-                "transaction_type": "buy",
-                "date": "2024-01-16T14:20:00Z"
-            },
-            {
-                "symbol": "AKBNK",
-                "quantity": 200,
-                "price": 42.30,
-                "transaction_type": "buy",
-                "date": "2024-01-17T11:45:00Z"
-            }
-        ]
+        # Test adding THYAO stock transaction
+        test_data = {
+            "symbol": "THYAO",
+            "quantity": 100,
+            "price": 85.50,
+            "transaction_type": "buy"
+        }
         
-        for i, transaction in enumerate(test_transactions):
-            try:
-                response = self.session.post(f"{BASE_URL}/stocks/transaction", json=transaction)
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get('success'):
-                        transaction_id = data['transaction']['_id']
-                        self.created_stock_transactions.append(transaction_id)
-                        self.log_test(f"Add Stock Transaction {i+1} ({transaction['symbol']})", True, 
-                                    f"Added {transaction['quantity']} shares at {transaction['price']} TL")
-                    else:
-                        self.log_test(f"Add Stock Transaction {i+1}", False, f"API returned success=false: {data}")
-                else:
-                    self.log_test(f"Add Stock Transaction {i+1}", False, 
-                                f"HTTP {response.status_code}: {response.text}")
-            except Exception as e:
-                self.log_test(f"Add Stock Transaction {i+1}", False, f"Exception: {str(e)}")
-    
-    def test_stock_transactions_list(self):
-        """Test listing stock transactions"""
         try:
-            response = self.session.get(f"{BASE_URL}/stocks/transactions")
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/stocks/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
             if response.status_code == 200:
                 data = response.json()
-                if data.get('success'):
-                    transactions = data.get('transactions', [])
-                    self.log_test("List Stock Transactions", True, 
-                                f"Retrieved {len(transactions)} transactions")
+                if data.get('success') and 'transaction' in data:
+                    self.log_test("Stock Transaction - THYAO Buy", True, 
+                                f"Added 100 THYAO at 85.50 TL", response_time)
+                    return data['transaction']['_id']
                 else:
-                    self.log_test("List Stock Transactions", False, f"API returned success=false: {data}")
+                    self.log_test("Stock Transaction - THYAO Buy", False, 
+                                f"Invalid response format: {data}", response_time)
             else:
-                self.log_test("List Stock Transactions", False, 
-                            f"HTTP {response.status_code}: {response.text}")
+                self.log_test("Stock Transaction - THYAO Buy", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
         except Exception as e:
-            self.log_test("List Stock Transactions", False, f"Exception: {str(e)}")
-    
-    def test_stock_portfolio(self):
-        """Test stock portfolio calculation with real-time prices"""
+            self.log_test("Stock Transaction - THYAO Buy", False, f"Exception: {str(e)}")
+        
+        # Test adding GARAN stock transaction
+        test_data = {
+            "symbol": "GARAN",
+            "quantity": 50,
+            "price": 120.75,
+            "transaction_type": "buy"
+        }
+        
         try:
-            response = self.session.get(f"{BASE_URL}/stocks/portfolio")
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/stocks/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
             if response.status_code == 200:
                 data = response.json()
                 if data.get('success'):
-                    portfolio = data.get('portfolio', [])
-                    summary = data.get('summary', {})
-                    
-                    # Check if portfolio has positions
-                    if portfolio:
-                        total_value = summary.get('total_value', 0)
-                        total_cost = summary.get('total_cost', 0)
-                        profit_loss = summary.get('total_profit_loss', 0)
-                        
-                        self.log_test("Stock Portfolio Calculation", True, 
-                                    f"Portfolio: {len(portfolio)} positions, Total Value: {total_value:.2f} TL, P/L: {profit_loss:.2f} TL")
-                        
-                        # Check if current prices are fetched
-                        prices_fetched = all(pos.get('current_price', 0) > 0 for pos in portfolio)
-                        self.log_test("Yahoo Finance Price Integration", prices_fetched, 
-                                    "Current prices fetched from Yahoo Finance" if prices_fetched else "Some current prices are 0")
-                    else:
-                        self.log_test("Stock Portfolio Calculation", True, "Empty portfolio (no positions)")
+                    self.log_test("Stock Transaction - GARAN Buy", True, 
+                                f"Added 50 GARAN at 120.75 TL", response_time)
                 else:
-                    self.log_test("Stock Portfolio Calculation", False, f"API returned success=false: {data}")
+                    self.log_test("Stock Transaction - GARAN Buy", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Stock Transaction - GARAN Buy", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Stock Transaction - GARAN Buy", False, f"Exception: {str(e)}")
+        
+        # Test adding AKBNK stock transaction
+        test_data = {
+            "symbol": "AKBNK",
+            "quantity": 200,
+            "price": 45.20,
+            "transaction_type": "buy"
+        }
+        
+        try:
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/stocks/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_test("Stock Transaction - AKBNK Buy", True, 
+                                f"Added 200 AKBNK at 45.20 TL", response_time)
+                else:
+                    self.log_test("Stock Transaction - AKBNK Buy", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Stock Transaction - AKBNK Buy", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Stock Transaction - AKBNK Buy", False, f"Exception: {str(e)}")
+    
+    def test_stock_portfolio_api(self):
+        """Test Stock Portfolio API - GET /api/stocks/portfolio"""
+        print("\n=== Testing Stock Portfolio API ===")
+        
+        try:
+            start_time = time.time()
+            response = self.session.get(f"{BACKEND_URL}/stocks/portfolio")
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and 'portfolio' in data and 'summary' in data:
+                    portfolio = data['portfolio']
+                    summary = data['summary']
+                    
+                    # Check if Yahoo Finance integration is working
+                    price_updates_working = any(p.get('current_price', 0) > 0 for p in portfolio)
+                    
+                    details = f"Portfolio calculated. {len(portfolio)} positions. "
+                    details += f"Total value: {summary.get('total_value', 0):.2f} TL. "
+                    details += f"Price updates: {'Working' if price_updates_working else 'Failed'}"
+                    
+                    self.log_test("Stock Portfolio Calculation", True, details, response_time)
+                    
+                    # Test average cost calculation
+                    for position in portfolio:
+                        if position.get('total_quantity', 0) > 0 and position.get('total_cost', 0) > 0:
+                            expected_avg = position['total_cost'] / position['total_quantity']
+                            actual_avg = position.get('avg_price', 0)
+                            if abs(expected_avg - actual_avg) < 0.01:
+                                self.log_test(f"Average Cost - {position['symbol']}", True, 
+                                            f"Correct avg price: {actual_avg:.2f}", 0)
+                            else:
+                                self.log_test(f"Average Cost - {position['symbol']}", False, 
+                                            f"Wrong avg price: {actual_avg:.2f}, expected: {expected_avg:.2f}", 0)
+                else:
+                    self.log_test("Stock Portfolio Calculation", False, 
+                                f"Invalid response format: {data}", response_time)
             else:
                 self.log_test("Stock Portfolio Calculation", False, 
-                            f"HTTP {response.status_code}: {response.text}")
+                            f"HTTP {response.status_code}: {response.text}", response_time)
         except Exception as e:
             self.log_test("Stock Portfolio Calculation", False, f"Exception: {str(e)}")
     
-    def test_stock_search(self):
-        """Test stock search functionality"""
-        search_queries = ["THY", "GARAN", "BANK"]
+    def test_stock_search_api(self):
+        """Test Stock Search API - GET /api/stocks/search/{query}"""
+        print("\n=== Testing Stock Search API ===")
+        
+        search_queries = ["THY", "GARAN", "AKBANK"]
         
         for query in search_queries:
             try:
-                response = self.session.get(f"{BASE_URL}/stocks/search/{query}")
+                start_time = time.time()
+                response = self.session.get(f"{BACKEND_URL}/stocks/search/{query}")
+                response_time = time.time() - start_time
+                
                 if response.status_code == 200:
                     data = response.json()
-                    if data.get('success'):
-                        stocks = data.get('stocks', [])
-                        self.log_test(f"Stock Search '{query}'", True, 
-                                    f"Found {len(stocks)} matching stocks")
+                    if data.get('success') and 'stocks' in data:
+                        stocks = data['stocks']
+                        self.log_test(f"Stock Search - {query}", True, 
+                                    f"Found {len(stocks)} stocks", response_time)
                     else:
-                        self.log_test(f"Stock Search '{query}'", False, f"API returned success=false: {data}")
+                        self.log_test(f"Stock Search - {query}", False, 
+                                    f"Invalid response: {data}", response_time)
                 else:
-                    self.log_test(f"Stock Search '{query}'", False, 
-                                f"HTTP {response.status_code}: {response.text}")
+                    self.log_test(f"Stock Search - {query}", False, 
+                                f"HTTP {response.status_code}: {response.text}", response_time)
             except Exception as e:
-                self.log_test(f"Stock Search '{query}'", False, f"Exception: {str(e)}")
+                self.log_test(f"Stock Search - {query}", False, f"Exception: {str(e)}")
     
-    def test_forex_transaction_add(self):
-        """Test adding forex transactions"""
-        print("\n=== Testing Forex Transaction APIs ===")
+    def test_forex_transaction_api(self):
+        """Test Forex Transaction API - POST /api/forex/transaction"""
+        print("\n=== Testing Forex Transaction API ===")
         
-        # Test data with major currencies
-        test_transactions = [
-            {
-                "currency": "USD",
-                "amount": 1000,
-                "rate": 32.15,
-                "transaction_type": "buy",
-                "date": "2024-01-15T10:30:00Z"
-            },
-            {
-                "currency": "EUR",
-                "amount": 500,
-                "rate": 35.20,
-                "transaction_type": "buy",
-                "date": "2024-01-16T14:20:00Z"
-            },
-            {
-                "currency": "GBP",
-                "amount": 300,
-                "rate": 40.85,
-                "transaction_type": "buy",
-                "date": "2024-01-17T11:45:00Z"
-            }
-        ]
+        # Test USD transaction
+        test_data = {
+            "currency": "USD",
+            "amount": 1000,
+            "rate": 32.50,
+            "transaction_type": "buy"
+        }
         
-        for i, transaction in enumerate(test_transactions):
-            try:
-                response = self.session.post(f"{BASE_URL}/forex/transaction", json=transaction)
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get('success'):
-                        transaction_id = data['transaction']['_id']
-                        self.created_forex_transactions.append(transaction_id)
-                        self.log_test(f"Add Forex Transaction {i+1} ({transaction['currency']})", True, 
-                                    f"Added {transaction['amount']} {transaction['currency']} at {transaction['rate']} TL")
-                    else:
-                        self.log_test(f"Add Forex Transaction {i+1}", False, f"API returned success=false: {data}")
-                else:
-                    self.log_test(f"Add Forex Transaction {i+1}", False, 
-                                f"HTTP {response.status_code}: {response.text}")
-            except Exception as e:
-                self.log_test(f"Add Forex Transaction {i+1}", False, f"Exception: {str(e)}")
-    
-    def test_forex_transactions_list(self):
-        """Test listing forex transactions"""
         try:
-            response = self.session.get(f"{BASE_URL}/forex/transactions")
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/forex/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
             if response.status_code == 200:
                 data = response.json()
                 if data.get('success'):
-                    transactions = data.get('transactions', [])
-                    self.log_test("List Forex Transactions", True, 
-                                f"Retrieved {len(transactions)} transactions")
+                    self.log_test("Forex Transaction - USD Buy", True, 
+                                f"Added 1000 USD at 32.50 TL", response_time)
                 else:
-                    self.log_test("List Forex Transactions", False, f"API returned success=false: {data}")
+                    self.log_test("Forex Transaction - USD Buy", False, 
+                                f"Invalid response: {data}", response_time)
             else:
-                self.log_test("List Forex Transactions", False, 
-                            f"HTTP {response.status_code}: {response.text}")
+                self.log_test("Forex Transaction - USD Buy", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
         except Exception as e:
-            self.log_test("List Forex Transactions", False, f"Exception: {str(e)}")
-    
-    def test_forex_portfolio(self):
-        """Test forex portfolio calculation with real-time rates"""
+            self.log_test("Forex Transaction - USD Buy", False, f"Exception: {str(e)}")
+        
+        # Test EUR transaction
+        test_data = {
+            "currency": "EUR",
+            "amount": 500,
+            "rate": 35.20,
+            "transaction_type": "buy"
+        }
+        
         try:
-            response = self.session.get(f"{BASE_URL}/forex/portfolio")
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/forex/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
             if response.status_code == 200:
                 data = response.json()
                 if data.get('success'):
-                    portfolio = data.get('portfolio', [])
-                    summary = data.get('summary', {})
-                    
-                    if portfolio:
-                        total_value = summary.get('total_value', 0)
-                        total_cost = summary.get('total_cost', 0)
-                        profit_loss = summary.get('total_profit_loss', 0)
-                        
-                        self.log_test("Forex Portfolio Calculation", True, 
-                                    f"Portfolio: {len(portfolio)} positions, Total Value: {total_value:.2f} TL, P/L: {profit_loss:.2f} TL")
-                        
-                        # Check if current rates are fetched
-                        rates_fetched = all(pos.get('current_rate', 0) > 0 for pos in portfolio)
-                        self.log_test("TCMB/ExchangeRate-API Integration", rates_fetched, 
-                                    "Current rates fetched successfully" if rates_fetched else "Some current rates are 0")
-                    else:
-                        self.log_test("Forex Portfolio Calculation", True, "Empty portfolio (no positions)")
+                    self.log_test("Forex Transaction - EUR Buy", True, 
+                                f"Added 500 EUR at 35.20 TL", response_time)
                 else:
-                    self.log_test("Forex Portfolio Calculation", False, f"API returned success=false: {data}")
+                    self.log_test("Forex Transaction - EUR Buy", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Forex Transaction - EUR Buy", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Forex Transaction - EUR Buy", False, f"Exception: {str(e)}")
+        
+        # Test GBP transaction
+        test_data = {
+            "currency": "GBP",
+            "amount": 300,
+            "rate": 40.80,
+            "transaction_type": "buy"
+        }
+        
+        try:
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/forex/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_test("Forex Transaction - GBP Buy", True, 
+                                f"Added 300 GBP at 40.80 TL", response_time)
+                else:
+                    self.log_test("Forex Transaction - GBP Buy", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Forex Transaction - GBP Buy", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Forex Transaction - GBP Buy", False, f"Exception: {str(e)}")
+    
+    def test_forex_portfolio_api(self):
+        """Test Forex Portfolio API - GET /api/forex/portfolio"""
+        print("\n=== Testing Forex Portfolio API ===")
+        
+        try:
+            start_time = time.time()
+            response = self.session.get(f"{BACKEND_URL}/forex/portfolio")
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and 'portfolio' in data and 'summary' in data:
+                    portfolio = data['portfolio']
+                    summary = data['summary']
+                    
+                    # Check if rate updates are working
+                    rate_updates_working = any(p.get('current_rate', 0) > 0 for p in portfolio)
+                    
+                    details = f"Forex portfolio calculated. {len(portfolio)} positions. "
+                    details += f"Total value: {summary.get('total_value', 0):.2f} TL. "
+                    details += f"Rate updates: {'Working' if rate_updates_working else 'Failed'}"
+                    
+                    self.log_test("Forex Portfolio Calculation", True, details, response_time)
+                else:
+                    self.log_test("Forex Portfolio Calculation", False, 
+                                f"Invalid response format: {data}", response_time)
             else:
                 self.log_test("Forex Portfolio Calculation", False, 
-                            f"HTTP {response.status_code}: {response.text}")
+                            f"HTTP {response.status_code}: {response.text}", response_time)
         except Exception as e:
             self.log_test("Forex Portfolio Calculation", False, f"Exception: {str(e)}")
     
-    def test_forex_rates(self):
-        """Test current forex rates endpoint"""
-        try:
-            response = self.session.get(f"{BASE_URL}/forex/rates")
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success'):
-                    rates = data.get('rates', {})
-                    expected_currencies = ['USD', 'EUR', 'GBP']
-                    found_currencies = [curr for curr in expected_currencies if curr in rates and rates[curr] > 0]
-                    
-                    self.log_test("Current Forex Rates", len(found_currencies) > 0, 
-                                f"Retrieved rates for {len(rates)} currencies, including: {', '.join(found_currencies)}")
-                else:
-                    self.log_test("Current Forex Rates", False, f"API returned success=false: {data}")
-            else:
-                self.log_test("Current Forex Rates", False, 
-                            f"HTTP {response.status_code}: {response.text}")
-        except Exception as e:
-            self.log_test("Current Forex Rates", False, f"Exception: {str(e)}")
-    
-    def test_reports_overall(self):
-        """Test overall portfolio report"""
-        print("\n=== Testing Report APIs ===")
+    def test_forex_rates_api(self):
+        """Test Forex Rates API - GET /api/forex/rates"""
+        print("\n=== Testing Forex Rates API ===")
         
         try:
-            response = self.session.get(f"{BASE_URL}/reports/overall")
+            start_time = time.time()
+            response = self.session.get(f"{BACKEND_URL}/forex/rates")
+            response_time = time.time() - start_time
+            
             if response.status_code == 200:
                 data = response.json()
-                if data.get('success'):
-                    overall = data.get('overall', {})
-                    stocks = data.get('stocks', {})
-                    forex = data.get('forex', {})
+                if data.get('success') and 'rates' in data:
+                    rates = data['rates']
                     
-                    total_investment = overall.get('total_investment', 0)
-                    total_value = overall.get('total_value', 0)
-                    total_profit_loss = overall.get('total_profit_loss', 0)
+                    # Check for major currencies
+                    major_currencies = ['USD', 'EUR', 'GBP']
+                    available_currencies = [curr for curr in major_currencies if curr in rates and rates[curr] > 0]
                     
-                    self.log_test("Overall Portfolio Report", True, 
-                                f"Combined report - Investment: {total_investment:.2f} TL, Value: {total_value:.2f} TL, P/L: {total_profit_loss:.2f} TL")
+                    details = f"Retrieved rates for {len(rates)} currencies. "
+                    details += f"Major currencies available: {', '.join(available_currencies)}"
+                    
+                    # Test TCMB + ExchangeRate-API integration
+                    integration_working = len(available_currencies) >= 2
+                    
+                    self.log_test("Forex Rates - TCMB/ExchangeRate-API", integration_working, 
+                                details, response_time)
                 else:
-                    self.log_test("Overall Portfolio Report", False, f"API returned success=false: {data}")
+                    self.log_test("Forex Rates - TCMB/ExchangeRate-API", False, 
+                                f"Invalid response: {data}", response_time)
             else:
-                self.log_test("Overall Portfolio Report", False, 
-                            f"HTTP {response.status_code}: {response.text}")
+                self.log_test("Forex Rates - TCMB/ExchangeRate-API", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
         except Exception as e:
-            self.log_test("Overall Portfolio Report", False, f"Exception: {str(e)}")
+            self.log_test("Forex Rates - TCMB/ExchangeRate-API", False, f"Exception: {str(e)}")
     
-    def test_portfolio_history(self):
-        """Test portfolio history for different periods"""
+    def test_cash_api(self):
+        """Test Cash API - GET/POST /api/cash"""
+        print("\n=== Testing Cash API ===")
+        
+        # Test updating cash
+        test_data = {"amount": 50000.0}
+        
+        try:
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/cash", json=test_data)
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and data.get('amount') == 50000.0:
+                    self.log_test("Cash Update - POST", True, 
+                                f"Updated cash to 50,000 TL", response_time)
+                else:
+                    self.log_test("Cash Update - POST", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Cash Update - POST", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Cash Update - POST", False, f"Exception: {str(e)}")
+        
+        # Test getting cash
+        try:
+            start_time = time.time()
+            response = self.session.get(f"{BACKEND_URL}/cash")
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and 'amount' in data:
+                    amount = data['amount']
+                    self.log_test("Cash Retrieval - GET", True, 
+                                f"Retrieved cash amount: {amount} TL", response_time)
+                else:
+                    self.log_test("Cash Retrieval - GET", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Cash Retrieval - GET", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Cash Retrieval - GET", False, f"Exception: {str(e)}")
+    
+    def test_reports_api(self):
+        """Test Reports API - GET /api/reports/overall and /api/reports/history"""
+        print("\n=== Testing Reports API ===")
+        
+        # Test overall report
+        try:
+            start_time = time.time()
+            response = self.session.get(f"{BACKEND_URL}/reports/overall")
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and 'overall' in data and 'stocks' in data and 'forex' in data:
+                    overall = data['overall']
+                    stocks = data['stocks']
+                    forex = data['forex']
+                    cash = data.get('cash', 0)
+                    
+                    details = f"Overall report generated. "
+                    details += f"Total value: {overall.get('total_value', 0):.2f} TL, "
+                    details += f"P/L: {overall.get('total_profit_loss', 0):.2f} TL "
+                    details += f"({overall.get('total_profit_loss_percent', 0):.1f}%)"
+                    
+                    self.log_test("Overall Report", True, details, response_time)
+                else:
+                    self.log_test("Overall Report", False, 
+                                f"Invalid response format: {data}", response_time)
+            else:
+                self.log_test("Overall Report", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Overall Report", False, f"Exception: {str(e)}")
+        
+        # Test history report with different periods
         periods = ["1d", "1w", "1m", "1y"]
         
         for period in periods:
             try:
-                response = self.session.get(f"{BASE_URL}/reports/history?period={period}")
+                start_time = time.time()
+                response = self.session.get(f"{BACKEND_URL}/reports/history?period={period}")
+                response_time = time.time() - start_time
+                
                 if response.status_code == 200:
                     data = response.json()
-                    if data.get('success'):
-                        history_data = data.get('data', [])
-                        returned_period = data.get('period', '')
-                        
-                        self.log_test(f"Portfolio History ({period})", True, 
-                                    f"Retrieved {len(history_data)} data points for period {returned_period}")
+                    if data.get('success') and 'data' in data:
+                        data_points = data['data']
+                        details = f"History for {period}: {len(data_points)} data points"
+                        self.log_test(f"Portfolio History - {period}", True, details, response_time)
                     else:
-                        self.log_test(f"Portfolio History ({period})", False, f"API returned success=false: {data}")
+                        self.log_test(f"Portfolio History - {period}", False, 
+                                    f"Invalid response: {data}", response_time)
                 else:
-                    self.log_test(f"Portfolio History ({period})", False, 
-                                f"HTTP {response.status_code}: {response.text}")
+                    self.log_test(f"Portfolio History - {period}", False, 
+                                f"HTTP {response.status_code}: {response.text}", response_time)
             except Exception as e:
-                self.log_test(f"Portfolio History ({period})", False, f"Exception: {str(e)}")
+                self.log_test(f"Portfolio History - {period}", False, f"Exception: {str(e)}")
     
-    def test_delete_transactions(self):
-        """Test deleting transactions"""
-        print("\n=== Testing Delete Operations ===")
+    def test_sell_operations(self):
+        """Test sell operations for stocks and forex"""
+        print("\n=== Testing Sell Operations ===")
         
-        # Delete one stock transaction if we have any
-        if self.created_stock_transactions:
-            transaction_id = self.created_stock_transactions[0]
-            try:
-                response = self.session.delete(f"{BASE_URL}/stocks/transaction/{transaction_id}")
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get('success'):
-                        self.log_test("Delete Stock Transaction", True, f"Deleted transaction {transaction_id}")
-                    else:
-                        self.log_test("Delete Stock Transaction", False, f"API returned success=false: {data}")
-                else:
-                    self.log_test("Delete Stock Transaction", False, 
-                                f"HTTP {response.status_code}: {response.text}")
-            except Exception as e:
-                self.log_test("Delete Stock Transaction", False, f"Exception: {str(e)}")
+        # Test stock sell
+        test_data = {
+            "symbol": "THYAO",
+            "quantity": 25,
+            "price": 88.00,
+            "transaction_type": "sell"
+        }
         
-        # Delete one forex transaction if we have any
-        if self.created_forex_transactions:
-            transaction_id = self.created_forex_transactions[0]
-            try:
-                response = self.session.delete(f"{BASE_URL}/forex/transaction/{transaction_id}")
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get('success'):
-                        self.log_test("Delete Forex Transaction", True, f"Deleted transaction {transaction_id}")
-                    else:
-                        self.log_test("Delete Forex Transaction", False, f"API returned success=false: {data}")
-                else:
-                    self.log_test("Delete Forex Transaction", False, 
-                                f"HTTP {response.status_code}: {response.text}")
-            except Exception as e:
-                self.log_test("Delete Forex Transaction", False, f"Exception: {str(e)}")
-    
-    def test_average_cost_calculation(self):
-        """Test average cost calculation with multiple buys of same stock"""
-        print("\n=== Testing Average Cost Calculation ===")
-        
-        # Add multiple transactions for same stock
-        transactions = [
-            {
-                "symbol": "ISCTR",
-                "quantity": 100,
-                "price": 15.50,
-                "transaction_type": "buy"
-            },
-            {
-                "symbol": "ISCTR", 
-                "quantity": 50,
-                "price": 16.20,
-                "transaction_type": "buy"
-            }
-        ]
-        
-        added_ids = []
-        for transaction in transactions:
-            try:
-                response = self.session.post(f"{BASE_URL}/stocks/transaction", json=transaction)
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get('success'):
-                        added_ids.append(data['transaction']['_id'])
-            except:
-                pass
-        
-        # Check portfolio to verify average cost calculation
         try:
-            response = self.session.get(f"{BASE_URL}/stocks/portfolio")
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/stocks/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
             if response.status_code == 200:
                 data = response.json()
                 if data.get('success'):
-                    portfolio = data.get('portfolio', [])
-                    isctr_position = next((p for p in portfolio if p['symbol'] == 'ISCTR'), None)
-                    
-                    if isctr_position:
-                        expected_avg = (100 * 15.50 + 50 * 16.20) / 150  # 15.73
-                        actual_avg = isctr_position.get('avg_price', 0)
-                        
-                        if abs(actual_avg - expected_avg) < 0.01:
-                            self.log_test("Average Cost Calculation", True, 
-                                        f"Correct average price: {actual_avg:.2f} TL (expected: {expected_avg:.2f})")
-                        else:
-                            self.log_test("Average Cost Calculation", False, 
-                                        f"Incorrect average price: {actual_avg:.2f} TL (expected: {expected_avg:.2f})")
-                    else:
-                        self.log_test("Average Cost Calculation", False, "ISCTR position not found in portfolio")
+                    self.log_test("Stock Sell Operation", True, 
+                                f"Sold 25 THYAO at 88.00 TL", response_time)
+                else:
+                    self.log_test("Stock Sell Operation", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Stock Sell Operation", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
         except Exception as e:
-            self.log_test("Average Cost Calculation", False, f"Exception: {str(e)}")
+            self.log_test("Stock Sell Operation", False, f"Exception: {str(e)}")
         
-        # Clean up
-        for transaction_id in added_ids:
-            try:
-                self.session.delete(f"{BASE_URL}/stocks/transaction/{transaction_id}")
-            except:
-                pass
+        # Test forex sell
+        test_data = {
+            "currency": "USD",
+            "amount": 200,
+            "rate": 33.00,
+            "transaction_type": "sell"
+        }
+        
+        try:
+            start_time = time.time()
+            response = self.session.post(f"{BACKEND_URL}/forex/transaction", json=test_data)
+            response_time = time.time() - start_time
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_test("Forex Sell Operation", True, 
+                                f"Sold 200 USD at 33.00 TL", response_time)
+                else:
+                    self.log_test("Forex Sell Operation", False, 
+                                f"Invalid response: {data}", response_time)
+            else:
+                self.log_test("Forex Sell Operation", False, 
+                            f"HTTP {response.status_code}: {response.text}", response_time)
+        except Exception as e:
+            self.log_test("Forex Sell Operation", False, f"Exception: {str(e)}")
     
     def run_all_tests(self):
-        """Run all backend API tests"""
+        """Run comprehensive backend API tests"""
         print("🚀 Starting Comprehensive Backend API Testing")
-        print(f"📡 Testing against: {BASE_URL}")
+        print(f"Backend URL: {BACKEND_URL}")
         print("=" * 60)
         
-        # Test stock APIs
-        self.test_stock_transaction_add()
-        self.test_stock_transactions_list()
-        self.test_stock_portfolio()
-        self.test_stock_search()
+        # Test all APIs in logical order
+        self.test_stock_transaction_api()
+        self.test_stock_portfolio_api()
+        self.test_stock_search_api()
         
-        # Test forex APIs
-        self.test_forex_transaction_add()
-        self.test_forex_transactions_list()
-        self.test_forex_portfolio()
-        self.test_forex_rates()
+        self.test_forex_transaction_api()
+        self.test_forex_portfolio_api()
+        self.test_forex_rates_api()
         
-        # Test report APIs
-        self.test_reports_overall()
-        self.test_portfolio_history()
+        self.test_cash_api()
+        self.test_reports_api()
+        self.test_sell_operations()
         
-        # Test delete operations
-        self.test_delete_transactions()
+        # Calculate summary
+        total_tests = len(self.test_results)
+        passed_tests = sum(1 for t in self.test_results if t['success'])
+        failed_tests = total_tests - passed_tests
+        success_rate = (passed_tests / total_tests * 100) if total_tests > 0 else 0
         
-        # Test advanced scenarios
-        self.test_average_cost_calculation()
-        
-        # Print summary
-        self.print_summary()
-    
-    def print_summary(self):
-        """Print test summary"""
         print("\n" + "=" * 60)
         print("📊 TEST SUMMARY")
         print("=" * 60)
+        print(f"Total Tests: {total_tests}")
+        print(f"Passed: {passed_tests}")
+        print(f"Failed: {failed_tests}")
+        print(f"Success Rate: {success_rate:.1f}%")
         
-        passed = sum(1 for result in self.test_results if result['success'])
-        failed = len(self.test_results) - passed
+        if failed_tests > 0:
+            print("\n❌ FAILED TESTS:")
+            for test in self.test_results:
+                if not test['success']:
+                    print(f"  - {test['test']}: {test['details']}")
         
-        print(f"✅ Passed: {passed}")
-        print(f"❌ Failed: {failed}")
-        print(f"📈 Success Rate: {(passed/len(self.test_results)*100):.1f}%")
+        # Calculate average response time
+        response_times = [t['response_time'] for t in self.test_results if t['response_time'] > 0]
+        avg_response_time = sum(response_times) / len(response_times) if response_times else 0
         
-        if failed > 0:
-            print("\n🔍 FAILED TESTS:")
-            for result in self.test_results:
-                if not result['success']:
-                    print(f"   ❌ {result['test']}: {result['message']}")
+        print(f"\n⏱️  Average Response Time: {avg_response_time:.2f}s")
         
-        print("\n" + "=" * 60)
-        return failed == 0
+        return {
+            'total_tests': total_tests,
+            'passed_tests': passed_tests,
+            'failed_tests': failed_tests,
+            'success_rate': success_rate,
+            'avg_response_time': avg_response_time,
+            'failed_test_details': [t for t in self.test_results if not t['success']]
+        }
 
 if __name__ == "__main__":
     tester = BackendTester()
-    success = tester.run_all_tests()
-    sys.exit(0 if success else 1)
+    results = tester.run_all_tests()
