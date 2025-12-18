@@ -431,8 +431,7 @@ export default function StocksScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-      </SafeAreaView>
-    </SwipeableScreen>
+    </SafeAreaView>
   );
 }
 
