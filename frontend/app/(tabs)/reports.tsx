@@ -368,9 +368,9 @@ export default function ReportsScreen() {
                     areaChart
                     curved
                     hideDataPoints={lineData.length > 20}
-                    spacing={lineData.length > 10 ? (screenWidth - 64) / lineData.length : 50}
-                    initialSpacing={20}
-                    endSpacing={20}
+                    spacing={lineData.length > 10 ? (screenWidth - 100) / lineData.length : 50}
+                    initialSpacing={10}
+                    endSpacing={10}
                     noOfSections={5}
                     yAxisColor="#333"
                     xAxisColor="#333"
