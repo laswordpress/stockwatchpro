@@ -214,9 +214,9 @@ async def get_stock_portfolio():
 async def search_stocks(query: str):
     """Search for BIST stocks"""
     try:
-        # Common BIST stocks
+        # Common BIST stocks with correct Yahoo Finance symbols
         bist_stocks = [
-            {"symbol": "THY", "name": "Türk Hava Yolları"},
+            {"symbol": "THYAO", "name": "Türk Hava Yolları"},
             {"symbol": "GARAN", "name": "Garanti BBVA"},
             {"symbol": "AKBNK", "name": "Akbank"},
             {"symbol": "ISCTR", "name": "İş Bankası (C)"},
