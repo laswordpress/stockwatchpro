@@ -176,8 +176,16 @@ async def get_stock_portfolio():
                 try:
                     bist_symbol = get_bist_symbol(symbol)
                     ticker = yf.Ticker(bist_symbol)
-                    info = ticker.info
-                    current_price = info.get('currentPrice') or info.get('regularMarketPrice') or 0
+                    # Try to get price from recent history (more reliable)
+                    hist = ticker.history(period='1d')
+                    current_price = 0
+                    if not hist.empty:
+                        current_price = hist['Close'].iloc[-1]
+                    else:
+                        # Fallback to info
+                        info = ticker.info
+                        current_price = info.get('currentPrice') or info.get('regularMarketPrice') or 0
+                    
                     data['current_price'] = current_price
                     data['current_value'] = data['total_quantity'] * current_price
                     data['profit_loss'] = data['current_value'] - data['total_cost']
