@@ -395,6 +395,7 @@ export default function ForexScreen() {
                     </Text>
                   </TouchableOpacity>
                 ))}
+                </View>
               </View>
 
               {/* Amount */}
