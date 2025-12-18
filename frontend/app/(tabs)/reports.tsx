@@ -104,33 +104,6 @@ export default function ReportsScreen() {
     return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
   };
 
-  const getDateLabel = (dateString: string) => {
-    try {
-      const date = parseISO(dateString);
-      if (selectedPeriod === '1d') {
-        return format(date, 'HH:mm', { locale: tr });
-      } else if (selectedPeriod === '1w' || selectedPeriod === '1m') {
-        return format(date, 'dd MMM', { locale: tr });
-      } else {
-        return format(date, 'MMM yy', { locale: tr });
-      }
-    } catch (error) {
-      return '';
-    }
-  };
-
-  const periods = [
-    { key: '1w' as Period, label: 'Haftalık' },
-    { key: '1m' as Period, label: 'Aylık' },
-    { key: '1y' as Period, label: 'Yıllık' },
-  ];
-
-  // Prepare chart data
-  const lineData = chartData.map((item) => ({
-    value: item.value,
-    label: getDateLabel(item.date),
-  }));
-
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <ScrollView
