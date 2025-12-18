@@ -335,7 +335,40 @@ export default function ForexScreen() {
 
               {/* Currency Selection */}
               <Text style={styles.inputLabel}>Döviz Seç</Text>
-              <View style={styles.currencyGrid}>
+              {transactionType === 'sell' && portfolio.length > 0 ? (
+                /* For sell, show only owned currencies */
+                <View style={styles.searchResults}>
+                  {portfolio.map((position, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={[
+                        styles.searchResultItem,
+                        selectedCurrency === position.currency && styles.searchResultItemSelected,
+                      ]}
+                      onPress={() => {
+                        setSelectedCurrency(position.currency);
+                        setRate(position.current_rate.toString());
+                      }}
+                    >
+                      <View style={styles.searchResultContent}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <Text style={{ fontSize: 24 }}>{getCurrencyFlag(position.currency)}</Text>
+                          <View>
+                            <Text style={styles.searchResultSymbol}>{position.currency}</Text>
+                            <Text style={styles.searchResultName}>
+                              Elimde: {position.total_amount.toFixed(2)}
+                            </Text>
+                          </View>
+                        </View>
+                        <Text style={styles.searchResultPrice}>
+                          {formatCurrency(position.current_rate)}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : (
+                <View style={styles.currencyGrid}>
                 {CURRENCIES.map((currency) => (
                   <TouchableOpacity
                     key={currency.code}
