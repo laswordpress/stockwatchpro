@@ -304,7 +304,11 @@ export default function StocksScreen() {
               <Text style={styles.inputLabel}>Hisse Seç</Text>
               {transactionType === 'sell' && portfolio.length > 0 ? (
                 /* For sell, show only owned stocks */
-                <View style={styles.searchResults}>
+                <ScrollView 
+                  style={styles.sellListContainer} 
+                  nestedScrollEnabled={true}
+                  showsVerticalScrollIndicator={true}
+                >
                   {portfolio.map((position, index) => (
                     <TouchableOpacity
                       key={index}
@@ -315,22 +319,38 @@ export default function StocksScreen() {
                       onPress={() => {
                         setSelectedStock({ symbol: position.symbol, name: position.symbol });
                         setPrice(position.current_price.toString());
+                        setQuantity(position.total_quantity.toString());
                       }}
                     >
-                      <View style={styles.searchResultContent}>
-                        <View>
-                          <Text style={styles.searchResultSymbol}>{position.symbol}</Text>
-                          <Text style={styles.searchResultName}>
-                            Elimde: {position.total_quantity} adet
+                      <View style={styles.stockLogoContainer}>
+                        <View style={styles.stockLogo}>
+                          <Text style={styles.stockLogoText}>{position.symbol.substring(0, 2)}</Text>
+                        </View>
+                        <View style={styles.searchResultContent}>
+                          <View>
+                            <Text style={styles.searchResultSymbol}>{position.symbol}</Text>
+                            <Text style={styles.searchResultName}>
+                              Elimde: {position.total_quantity} adet
+                            </Text>
+                          </View>
+                          <Text style={styles.searchResultPrice}>
+                            {formatCurrency(position.current_price)}
                           </Text>
                         </View>
-                        <Text style={styles.searchResultPrice}>
-                          {formatCurrency(position.current_price)}
-                        </Text>
                       </View>
+                      <TouchableOpacity
+                        style={styles.sellAllButton}
+                        onPress={() => {
+                          setSelectedStock({ symbol: position.symbol, name: position.symbol });
+                          setPrice(position.current_price.toString());
+                          setQuantity(position.total_quantity.toString());
+                        }}
+                      >
+                        <Text style={styles.sellAllButtonText}>Hepsini Sat</Text>
+                      </TouchableOpacity>
                     </TouchableOpacity>
                   ))}
-                </View>
+                </ScrollView>
               ) : (
                 /* For buy, show search */
                 <>
