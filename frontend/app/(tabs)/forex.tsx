@@ -777,6 +777,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  sellAllButton: {
+    backgroundColor: 'rgba(244, 67, 54, 0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#f44336',
+    marginTop: 8,
+  },
+  sellAllButtonText: {
+    color: '#f44336',
+    fontSize: 12,
+    fontWeight: '600',
+  },
   input: {
     backgroundColor: '#2a2a2a',
     color: '#fff',
