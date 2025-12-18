@@ -389,6 +389,34 @@ async def get_current_rates():
         logger.error(f"Error getting forex rates: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+# ============ Cash Endpoints ============
+
+@api_router.post("/cash")
+async def update_cash(cash_update: CashUpdate):
+    """Update cash amount"""
+    try:
+        # Store as a single document with known ID
+        result = await db.cash.update_one(
+            {"_id": "cash"},
+            {"$set": {"amount": cash_update.amount, "updated_at": datetime.utcnow()}},
+            upsert=True
+        )
+        return {"success": True, "amount": cash_update.amount}
+    except Exception as e:
+        logger.error(f"Error updating cash: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/cash")
+async def get_cash():
+    """Get current cash amount"""
+    try:
+        cash_doc = await db.cash.find_one({"_id": "cash"})
+        amount = cash_doc.get("amount", 0) if cash_doc else 0
+        return {"success": True, "amount": amount}
+    except Exception as e:
+        logger.error(f"Error getting cash: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # ============ Reports Endpoints ============
 
 @api_router.get("/reports/overall")
