@@ -69,20 +69,31 @@ export default function ReportsScreen() {
   };
 
   const updateCash = async () => {
-    if (!cashAmount) return;
+    if (!cashAmount || cashAmount.trim() === '') {
+      Alert.alert('Uyarı', 'Lütfen geçerli bir miktar girin');
+      return;
+    }
+    
+    const amount = parseFloat(cashAmount);
+    if (isNaN(amount) || amount < 0) {
+      Alert.alert('Uyarı', 'Lütfen geçerli bir sayı girin');
+      return;
+    }
+    
     try {
       setLoading(true);
       const response = await axios.post(`${API_URL}/api/cash`, {
-        amount: parseFloat(cashAmount),
+        amount: amount,
       });
       if (response.data.success) {
         Alert.alert('Başarılı', 'Nakit güncellendi');
         setEditingCash(false);
         await loadData();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating cash:', error);
-      Alert.alert('Hata', 'Nakit güncellenirken hata oluştu');
+      const errorMessage = error.response?.data?.detail || 'Nakit güncellenirken hata oluştu';
+      Alert.alert('Hata', errorMessage);
     } finally {
       setLoading(false);
     }
