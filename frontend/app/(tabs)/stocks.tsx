@@ -295,42 +295,76 @@ export default function StocksScreen() {
 
               {/* Stock Search */}
               <Text style={styles.inputLabel}>Hisse Seç</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Hisse ara (örn: THY, GARAN)"
-                placeholderTextColor="#666"
-                value={selectedStock ? `${selectedStock.symbol} - ${selectedStock.name}` : searchQuery}
-                onChangeText={(text) => {
-                  if (!selectedStock) {
-                    setSearchQuery(text);
-                    searchStocks(text);
-                  }
-                }}
-                onFocus={() => {
-                  if (selectedStock) {
-                    setSelectedStock(null);
-                    setSearchQuery('');
-                  }
-                }}
-              />
-
-              {/* Search Results */}
-              {searchResults.length > 0 && !selectedStock && (
+              {transactionType === 'sell' && portfolio.length > 0 ? (
+                /* For sell, show only owned stocks */
                 <View style={styles.searchResults}>
-                  {searchResults.map((stock, index) => (
+                  {portfolio.map((position, index) => (
                     <TouchableOpacity
                       key={index}
-                      style={styles.searchResultItem}
+                      style={[
+                        styles.searchResultItem,
+                        selectedStock?.symbol === position.symbol && styles.searchResultItemSelected,
+                      ]}
                       onPress={() => {
-                        setSelectedStock(stock);
-                        setSearchResults([]);
+                        setSelectedStock({ symbol: position.symbol, name: position.symbol });
+                        setPrice(position.current_price.toString());
                       }}
                     >
-                      <Text style={styles.searchResultSymbol}>{stock.symbol}</Text>
-                      <Text style={styles.searchResultName}>{stock.name}</Text>
+                      <View style={styles.searchResultContent}>
+                        <View>
+                          <Text style={styles.searchResultSymbol}>{position.symbol}</Text>
+                          <Text style={styles.searchResultName}>
+                            Elimde: {position.total_quantity} adet
+                          </Text>
+                        </View>
+                        <Text style={styles.searchResultPrice}>
+                          {formatCurrency(position.current_price)}
+                        </Text>
+                      </View>
                     </TouchableOpacity>
                   ))}
                 </View>
+              ) : (
+                /* For buy, show search */
+                <>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Hisse ara (örn: THYAO, GARAN)"
+                    placeholderTextColor="#666"
+                    value={selectedStock ? `${selectedStock.symbol} - ${selectedStock.name}` : searchQuery}
+                    onChangeText={(text) => {
+                      if (!selectedStock) {
+                        setSearchQuery(text);
+                        searchStocks(text);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (selectedStock) {
+                        setSelectedStock(null);
+                        setSearchQuery('');
+                      }
+                    }}
+                  />
+
+                  {/* Search Results */}
+                  {searchResults.length > 0 && !selectedStock && (
+                    <View style={styles.searchResults}>
+                      {searchResults.map((stock, index) => (
+                        <TouchableOpacity
+                          key={index}
+                          style={styles.searchResultItem}
+                          onPress={() => {
+                            setSelectedStock(stock);
+                            setSearchResults([]);
+                          }}
+                        >
+                          <Text style={styles.searchResultSymbol}>{stock.symbol}</Text>
+                          <Text style={styles.searchResultName}>{stock.name}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+                </>
               )}
 
               {/* Quantity */}
