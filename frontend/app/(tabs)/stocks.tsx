@@ -134,9 +134,8 @@ export default function StocksScreen() {
   };
 
   return (
-    <SwipeableScreen>
-      <SafeAreaView style={styles.container} edges={['bottom']}>
-        <ScrollView
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <ScrollView
         style={styles.scrollView}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#4CAF50" />
