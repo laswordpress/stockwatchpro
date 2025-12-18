@@ -697,6 +697,43 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  sellListContainer: {
+    maxHeight: 300,
+    marginBottom: 16,
+  },
+  stockLogoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  stockLogo: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#4CAF50',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stockLogoText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  sellAllButton: {
+    backgroundColor: 'rgba(244, 67, 54, 0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#f44336',
+    marginTop: 8,
+  },
+  sellAllButtonText: {
+    color: '#f44336',
+    fontSize: 12,
+    fontWeight: '600',
+  },
   addButton: {
     backgroundColor: '#4CAF50',
     padding: 16,
