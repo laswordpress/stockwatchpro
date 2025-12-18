@@ -359,23 +359,23 @@ export default function ReportsScreen() {
                 <View style={styles.chartContainer}>
                   <LineChart
                     data={lineData}
-                    width={screenWidth - 80}
-                    height={240}
+                    width={screenWidth - 96}
+                    height={200}
                     color="#4CAF50"
-                    thickness={3}
+                    thickness={2}
                     startFillColor="rgba(76, 175, 80, 0.3)"
                     endFillColor="rgba(76, 175, 80, 0.05)"
                     areaChart
                     curved
-                    hideDataPoints={lineData.length > 20}
-                    spacing={lineData.length > 10 ? (screenWidth - 100) / lineData.length : 50}
-                    initialSpacing={10}
-                    endSpacing={10}
-                    noOfSections={5}
+                    hideDataPoints={lineData.length > 15}
+                    spacing={Math.max(30, (screenWidth - 120) / Math.max(lineData.length, 1))}
+                    initialSpacing={5}
+                    endSpacing={5}
+                    noOfSections={4}
                     yAxisColor="#333"
                     xAxisColor="#333"
-                    yAxisTextStyle={{ color: '#999', fontSize: 10 }}
-                    xAxisLabelTextStyle={{ color: '#999', fontSize: 10, width: 50, textAlign: 'center' }}
+                    yAxisTextStyle={{ color: '#999', fontSize: 9 }}
+                    xAxisLabelTextStyle={{ color: '#999', fontSize: 9, width: 40, textAlign: 'center' }}
                     hideRules
                     hideYAxisText={false}
                     pointerConfig={{
