@@ -558,12 +558,13 @@ const styles = StyleSheet.create({
   },
   chartContainer: {
     backgroundColor: '#1a1a1a',
-    padding: 16,
-    paddingRight: 8,
+    paddingVertical: 16,
+    paddingHorizontal: 8,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#333',
     overflow: 'hidden',
+    alignItems: 'center',
   },
   tooltipContainer: {
     backgroundColor: '#1a1a1a',
