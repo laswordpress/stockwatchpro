@@ -727,6 +727,36 @@ const styles = StyleSheet.create({
   currencyButtonTextActive: {
     color: '#4CAF50',
   },
+  searchResultItem: {
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+  },
+  searchResultItemSelected: {
+    backgroundColor: 'rgba(76, 175, 80, 0.2)',
+    borderColor: '#4CAF50',
+  },
+  searchResultContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+  },
+  searchResultSymbol: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  searchResultName: {
+    color: '#999',
+    fontSize: 14,
+    marginTop: 4,
+  },
+  searchResultPrice: {
+    color: '#4CAF50',
+    fontSize: 14,
+    fontWeight: '600',
+  },
   input: {
     backgroundColor: '#2a2a2a',
     color: '#fff',
