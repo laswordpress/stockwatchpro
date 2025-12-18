@@ -8,6 +8,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timedelta
+import pytz
 from bson import ObjectId
 import yfinance as yf
 import aiohttp
