@@ -29,8 +29,6 @@ interface ChartData {
 
 export default function ReportsScreen() {
   const [overallReport, setOverallReport] = useState<any>(null);
-  const [chartData, setChartData] = useState<ChartData[]>([]);
-  const [selectedPeriod, setSelectedPeriod] = useState<Period>('1w');
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [cashAmount, setCashAmount] = useState('');
@@ -38,12 +36,12 @@ export default function ReportsScreen() {
 
   useEffect(() => {
     loadData();
-  }, [selectedPeriod]);
+  }, []);
 
   const loadData = async () => {
     try {
       setLoading(true);
-      await Promise.all([loadOverallReport(), loadChartData()]);
+      await loadOverallReport();
     } catch (error: any) {
       console.error('Error loading data:', error);
       Alert.alert('Hata', 'Veriler yüklenirken hata oluştu');
