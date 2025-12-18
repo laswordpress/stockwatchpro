@@ -116,6 +116,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Stock transaction endpoint created and tested successfully. Can add buy/sell transactions with symbol, quantity, price"
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive re-testing completed. Successfully tested THYAO, GARAN, AKBNK buy transactions and THYAO sell transaction. All transactions processed correctly with proper response format and database storage."
   
   - task: "Stock Portfolio API - GET /api/stocks/portfolio"
     implemented: true
