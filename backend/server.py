@@ -16,6 +16,19 @@ import aiohttp
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+# Timezone setup - Turkey
+TURKEY_TZ = pytz.timezone('Europe/Istanbul')
+
+def get_current_time():
+    """Get current time in Turkey timezone"""
+    return datetime.now(TURKEY_TZ)
+
+def get_utc_from_local(local_time):
+    """Convert local time to UTC for database storage"""
+    if local_time.tzinfo is None:
+        local_time = TURKEY_TZ.localize(local_time)
+    return local_time.astimezone(pytz.UTC).replace(tzinfo=None)
+
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
