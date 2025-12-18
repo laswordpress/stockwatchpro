@@ -16,7 +16,6 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import axios from 'axios';
-import SwipeableScreen from '../../components/SwipeableScreen';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
