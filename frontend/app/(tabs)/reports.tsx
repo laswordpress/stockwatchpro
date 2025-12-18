@@ -59,9 +59,32 @@ export default function ReportsScreen() {
       const response = await axios.get(`${API_URL}/api/reports/overall`);
       if (response.data.success) {
         setOverallReport(response.data);
+        if (response.data.cash !== undefined) {
+          setCashAmount(response.data.cash.toString());
+        }
       }
     } catch (error) {
       console.error('Error loading overall report:', error);
+    }
+  };
+
+  const updateCash = async () => {
+    if (!cashAmount) return;
+    try {
+      setLoading(true);
+      const response = await axios.post(`${API_URL}/api/cash`, {
+        amount: parseFloat(cashAmount),
+      });
+      if (response.data.success) {
+        Alert.alert('Başarılı', 'Nakit güncellendi');
+        setEditingCash(false);
+        await loadData();
+      }
+    } catch (error) {
+      console.error('Error updating cash:', error);
+      Alert.alert('Hata', 'Nakit güncellenirken hata oluştu');
+    } finally {
+      setLoading(false);
     }
   };
 
