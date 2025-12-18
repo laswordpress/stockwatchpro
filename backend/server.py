@@ -52,6 +52,9 @@ class ForexTransaction(BaseModel):
 class PeriodQuery(BaseModel):
     period: str = "1d"  # 1d, 1w, 1m, 1y
 
+class CashUpdate(BaseModel):
+    amount: float
+
 # ============ Helper Functions ============
 
 def get_bist_symbol(symbol: str) -> str:
