@@ -1,12 +1,10 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Platform } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 export default function TabLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <Tabs
+    <Tabs
       screenOptions={{
         headerShown: true,
         tabBarActiveTintColor: '#4CAF50',
