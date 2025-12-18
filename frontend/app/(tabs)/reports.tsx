@@ -599,4 +599,78 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 8,
   },
+  cashCard: {
+    backgroundColor: '#1a1a1a',
+    padding: 20,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#333',
+  },
+  cashHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+  },
+  cashTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  cashDisplayContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  cashAmount: {
+    color: '#4CAF50',
+    fontSize: 28,
+    fontWeight: 'bold',
+  },
+  cashEditButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 12,
+    backgroundColor: 'rgba(76, 175, 80, 0.2)',
+    borderRadius: 8,
+  },
+  cashEditButtonText: {
+    color: '#4CAF50',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  cashEditContainer: {
+    gap: 12,
+  },
+  cashInput: {
+    backgroundColor: '#2a2a2a',
+    color: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#333',
+  },
+  cashButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  cashButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  cashButtonCancel: {
+    backgroundColor: '#333',
+  },
+  cashButtonSave: {
+    backgroundColor: '#4CAF50',
+  },
+  cashButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
 });
