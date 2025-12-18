@@ -431,9 +431,13 @@ async def get_overall_report():
         forex_result = await get_forex_portfolio()
         forex_summary = forex_result['summary']
         
-        # Combined totals
-        total_investment = stock_summary['total_cost'] + forex_summary['total_cost']
-        total_value = stock_summary['total_value'] + forex_summary['total_value']
+        # Get cash
+        cash_result = await get_cash()
+        cash_amount = cash_result['amount']
+        
+        # Combined totals (including cash)
+        total_investment = stock_summary['total_cost'] + forex_summary['total_cost'] + cash_amount
+        total_value = stock_summary['total_value'] + forex_summary['total_value'] + cash_amount
         total_profit_loss = total_value - total_investment
         total_profit_loss_percent = (total_profit_loss / total_investment * 100) if total_investment > 0 else 0
         
@@ -446,7 +450,8 @@ async def get_overall_report():
                 "total_profit_loss_percent": total_profit_loss_percent
             },
             "stocks": stock_summary,
-            "forex": forex_summary
+            "forex": forex_summary,
+            "cash": cash_amount
         }
     except Exception as e:
         logger.error(f"Error getting overall report: {e}")
