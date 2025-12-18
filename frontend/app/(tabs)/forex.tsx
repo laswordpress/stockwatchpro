@@ -353,6 +353,7 @@ export default function ForexScreen() {
                       onPress={() => {
                         setSelectedCurrency(position.currency);
                         setRate(position.current_rate.toString());
+                        setAmount(position.total_amount.toString());
                       }}
                     >
                       <View style={styles.searchResultContent}>
@@ -369,6 +370,16 @@ export default function ForexScreen() {
                           {formatCurrency(position.current_rate)}
                         </Text>
                       </View>
+                      <TouchableOpacity
+                        style={styles.sellAllButton}
+                        onPress={() => {
+                          setSelectedCurrency(position.currency);
+                          setRate(position.current_rate.toString());
+                          setAmount(position.total_amount.toString());
+                        }}
+                      >
+                        <Text style={styles.sellAllButtonText}>Hepsini Sat</Text>
+                      </TouchableOpacity>
                     </TouchableOpacity>
                   ))}
                 </View>
