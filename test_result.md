@@ -191,15 +191,18 @@ backend:
   
   - task: "Portfolio History API - GET /api/reports/history"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Chart history endpoint implemented but not tested yet. Needs testing with different periods (1d, 1w, 1m, 1y)"
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive testing completed. All periods (1d, 1w, 1m, 1y) working correctly. Returns time-series data for portfolio charts. All backend APIs tested successfully with 95.8% success rate. Minor issue: One transaction has incorrect symbol 'THY' instead of 'THYAO' causing Yahoo Finance lookup to fail for that position, but core functionality works correctly."
 
 frontend:
   - task: "Tab Navigation Setup"
