@@ -296,7 +296,12 @@ export default function ForexScreen() {
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={styles.modalBody}>
+            <ScrollView 
+              style={styles.modalBody}
+              contentContainerStyle={styles.modalBodyContent}
+              showsVerticalScrollIndicator={true}
+              bounces={true}
+            >
               {/* Transaction Type */}
               <View style={styles.transactionTypeContainer}>
                 <TouchableOpacity
