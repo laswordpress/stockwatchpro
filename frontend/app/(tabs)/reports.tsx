@@ -134,7 +134,6 @@ export default function ReportsScreen() {
   };
 
   const periods = [
-    { key: '1d' as Period, label: 'Günlük' },
     { key: '1w' as Period, label: 'Haftalık' },
     { key: '1m' as Period, label: 'Aylık' },
     { key: '1y' as Period, label: 'Yıllık' },
