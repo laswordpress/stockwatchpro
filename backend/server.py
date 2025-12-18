@@ -552,8 +552,17 @@ async def get_portfolio_history(period: str = "1w"):
             
             total_value = stock_value + forex_value
             
+            # Format date for display
+            if isinstance(current_date, datetime):
+                if current_date.tzinfo is None:
+                    display_date = TURKEY_TZ.localize(current_date)
+                else:
+                    display_date = current_date
+            else:
+                display_date = current_date
+                
             data_points.append({
-                "date": current_date.isoformat(),
+                "date": display_date.isoformat(),
                 "value": total_value,
                 "stock_value": stock_value,
                 "forex_value": forex_value
