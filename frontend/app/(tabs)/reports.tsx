@@ -35,6 +35,8 @@ export default function ReportsScreen() {
   const [selectedPeriod, setSelectedPeriod] = useState<Period>('1w');
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [cashAmount, setCashAmount] = useState('');
+  const [editingCash, setEditingCash] = useState(false);
 
   useEffect(() => {
     loadData();
