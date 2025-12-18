@@ -668,6 +668,10 @@ const styles = StyleSheet.create({
   modalBody: {
     padding: 20,
   },
+  modalBodyContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+  },
   transactionTypeContainer: {
     flexDirection: 'row',
     gap: 12,
