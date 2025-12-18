@@ -508,9 +508,10 @@ async def get_portfolio_history(period: str = "1w"):
         
         # Generate data points
         data_points = []
-        current_date = start_date
+        current_date = start_date.replace(tzinfo=None) if start_date.tzinfo else start_date
+        end_date = now_naive
         
-        while current_date <= now:
+        while current_date <= end_date:
             # Calculate portfolio value at this date
             stock_value = 0
             forex_value = 0
