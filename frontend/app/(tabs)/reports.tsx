@@ -16,16 +16,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import axios from 'axios';
 
 const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
-const screenWidth = Dimensions.get('window').width;
-
-type Period = '1d' | '1w' | '1m' | '1y';
-
-interface ChartData {
-  date: string;
-  value: number;
-  stock_value: number;
-  forex_value: number;
-}
 
 export default function ReportsScreen() {
   const [overallReport, setOverallReport] = useState<any>(null);
