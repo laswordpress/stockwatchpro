@@ -369,6 +369,7 @@ export default function ForexScreen() {
                 </View>
               ) : (
                 <View style={styles.currencyGrid}>
+                  <View style={styles.currencyGrid}>
                 {CURRENCIES.map((currency) => (
                   <TouchableOpacity
                     key={currency.code}
