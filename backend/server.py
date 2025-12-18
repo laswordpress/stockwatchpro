@@ -499,9 +499,12 @@ async def get_portfolio_history(period: str = "1w"):
             start_date = now - timedelta(days=7)
             interval = timedelta(days=1)
         
+        # Convert now to naive datetime for MongoDB comparison
+        now_naive = now.replace(tzinfo=None) if now.tzinfo else now
+        
         # Get all transactions up to now
-        stock_transactions = await db.stock_transactions.find({"date": {"$lte": now}}).sort("date", 1).to_list(1000)
-        forex_transactions = await db.forex_transactions.find({"date": {"$lte": now}}).sort("date", 1).to_list(1000)
+        stock_transactions = await db.stock_transactions.find({"date": {"$lte": now_naive}}).sort("date", 1).to_list(1000)
+        forex_transactions = await db.forex_transactions.find({"date": {"$lte": now_naive}}).sort("date", 1).to_list(1000)
         
         # Generate data points
         data_points = []
