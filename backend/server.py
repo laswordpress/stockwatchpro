@@ -475,18 +475,24 @@ async def get_overall_report():
 async def get_portfolio_history(period: str = "1w"):
     """Get portfolio history for charts (daily, weekly, monthly, yearly)"""
     try:
+        # Get current time in Turkey timezone
+        now = get_current_time()
+        
         # Calculate date range based on period
-        now = datetime.utcnow()
         if period == "1d":
-            start_date = now - timedelta(days=1)
+            # Last 24 hours, hourly intervals
+            start_date = now - timedelta(hours=24)
             interval = timedelta(hours=1)
         elif period == "1w":
+            # Last 7 days, daily intervals
             start_date = now - timedelta(days=7)
             interval = timedelta(days=1)
         elif period == "1m":
+            # Last 30 days, daily intervals
             start_date = now - timedelta(days=30)
             interval = timedelta(days=1)
         elif period == "1y":
+            # Last 365 days, weekly intervals
             start_date = now - timedelta(days=365)
             interval = timedelta(days=7)
         else:
